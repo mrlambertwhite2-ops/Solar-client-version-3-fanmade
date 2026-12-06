@@ -1,0 +1,87 @@
+name: stickman-apk
+on:
+  push:
+    paths: ['stickman-game/**', '.github/workflows/stickman-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build web game
+        working-directory: stickman-game
+        run: npm ci && npm run build
+      - name: Publish web version (iPhone / any browser) to the gh-pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp -r stickman-game/dist /tmp/site && cd /tmp/site && touch .nojekyll
+          git init -q && git checkout -q -b gh-pages && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Deploy Stickman Brawl 3D web"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages
+          # turn on GitHub Pages for gh-pages if it is still off (may need the owner to do it in Settings)
+          gh api -X POST "repos/${{ github.repository }}/pages" -f build_type=legacy -f 'source[branch]=gh-pages' -f 'source[path]=/' \
+            || echo "::warning::Could not enable GitHub Pages automatically - enable it in Settings > Pages (branch gh-pages)"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        working-directory: stickman-game/android
+        run: gradle assembleDebug --no-daemon
+      - run: cp stickman-game/android/app/build/outputs/apk/debug/app-debug.apk StickmanBrawl3D.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StickmanBrawl3D-apk
+          path: StickmanBrawl3D.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build web game
+        working-directory: stickman-game
+        run: npm ci && npm run build
+      - name: Build Windows exe (portable, no install needed)
+        working-directory: stickman-game/desktop
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          cp -r ../dist app
+          npm ci
+          npm run dist
+          ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StickmanBrawl3D-windows
+          path: stickman-game/desktop/out/StickmanBrawl3D.exe
+
+  release:
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish APK + Windows exe as release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la
+          gh release delete stickman-apk -y --cleanup-tag -R "${{ github.repository }}" || true
+          gh release create stickman-apk StickmanBrawl3D.apk StickmanBrawl3D.exe --prerelease \
+            -R "${{ github.repository }}" --target "${{ github.sha }}" --title "Stickman Brawl 3D (Android + Windows)" \
+            --notes "Android: StickmanBrawl3D.apk • Windows: StickmanBrawl3D.exe (ดับเบิลคลิกเล่นได้เลย ไม่ต้องติดตั้ง)"
