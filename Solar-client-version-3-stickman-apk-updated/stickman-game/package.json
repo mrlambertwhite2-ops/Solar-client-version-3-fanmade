@@ -1,0 +1,17 @@
+{
+  "name": "stickman-brawl-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D online stickman brawler (mobile, PeerJS multiplayer)",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "npx --yes http-server dist -p 8080 -c-1"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

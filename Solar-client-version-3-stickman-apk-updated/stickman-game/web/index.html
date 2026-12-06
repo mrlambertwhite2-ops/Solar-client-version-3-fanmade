@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Stickman Brawl 3D</title>
+<!-- iPhone / iPad: "Add to Home Screen" runs full screen like an app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stickman 3D">
+<meta name="theme-color" content="#121a3a">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="flash"></div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div class="panel">
+    <h1>STICKMAN BRAWL <span>3D</span></h1>
+    <p class="sub">สู้กับเพื่อน • ตายแล้วได้ของใหม่</p>
+    <label>ชื่อของคุณ <input id="name" maxlength="12" placeholder="Player"></label>
+    <div class="colors" id="colors"></div>
+    <button id="btnHost" class="big">🏠 สร้างห้อง</button>
+    <div class="row">
+      <input id="code" maxlength="5" placeholder="รหัสห้อง" autocapitalize="characters">
+      <button id="btnJoin">🔗 เข้าร่วม</button>
+    </div>
+    <button id="btnSolo">🤖 เล่นกับบอท</button>
+    <p id="menuMsg" class="msg"></p>
+    <p id="iosHint" class="hint hidden">📱 iPhone: กดปุ่มแชร์ <b>⬆︎</b> แล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> จะเล่นได้เต็มจอเหมือนแอป</p>
+    <details>
+      <summary>ไอเทม</summary>
+      <ul class="items">
+        <li><b>TNT</b> วางลงพื้น ระเบิดรอบตัว 20 ดาเมจ • คูลดาวน์ 5 วิ</li>
+        <li><b>OPPO A5 Pro</b> โทรเรียกรถโรงเรียน ชน 100 ดาเมจ • คูลดาวน์ 10 วิ</li>
+        <li><b>น้ำสิงห์</b> กระโดด x5 มือยาว จับคนโยน 20 ดาเมจ • บัฟ 1 นาที • คูลดาวน์ 2 นาที</li>
+        <li><b>องุ่นเขียว</b> เมา! อมตะ 20 วิ • คูลดาวน์ 50 วิ</li>
+        <li><b>ที่โกนหัว</b> เดินเข้าใกล้คนอื่นเพื่อโกนหัวเป็นทรงไม่เท่ เขาจะเสียความมั่นใจ 30 วิ ออกแดดไม่ได้ (เลือดลด) ต้องอยู่ใต้ต้นไม้หรือที่ร่ม</li>
+        <li><b>พลั่ว</b> กดค้างเพื่อง้าง 2 วิ ปล่อยเพื่อตี ยิ่งง้างนานยิ่งแรง (5-25 ดาเมจ) ง้างเต็มติดสตั้น 2 วิ • ถือ 2 มือ</li>
+        <li><b>Sigma Gang</b> หมู+ครีปเปอร์ ชูสองมือเหนือหัว กดค้างเพื่อปาไกลขึ้น โดนแล้วเมา 4 วิ + ติดพิษ -5 ทุก 0.5 วิ นาน 2.5 วิ • คูลดาวน์ 4 วิ</li>
+        <li><b>ดาบเพชร</b> กดตี/ต่อย 15 ดาเมจ ศัตรูกระเด็นไกล (ไม่มีสกิล)</li>
+        <li><b>นิวเคลียร์ (โอกาส 5%)</b> ถือแล้วลากไปตามพื้น (โดนตีได้) • กดแล้วลอยขึ้นฟ้า ทุ่มลงพื้น ทุกคนตายยกเว้นเรา • คูลดาวน์ 80 วิ</li>
+        <li><b>หน้ากาก Fake Smile</b> สวมแล้วเศร้า 70% ตาย / 30% รอดเป็นร่างโมโห (สีดำ ต่อย 20 วิ่งไว รีเลือด 30 วิ) หน้ากากหล่นใน 1 นาที • คูลดาวน์ 1:20</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- in-game HUD -->
+<div id="hud" class="hidden">
+  <div id="topLeft">
+    <div id="hpWrap"><div id="hpBar"></div><span id="hpText">100</span></div>
+    <div id="buffs"></div>
+  </div>
+  <div id="roomInfo"></div>
+  <div id="mapInfo"></div>
+  <div id="vote" class="hidden"><div id="voteTitle"></div><div id="voteBtns"></div></div>
+  <div id="board"></div>
+  <div id="feed"></div>
+  <div id="center"></div>
+  <div id="hitmark">✕</div>
+  <div id="wbar" class="ready"><div id="wfill"></div></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns">
+    <button id="bItem" class="rb item"><img id="itemImg" alt=""><div id="itemCd"></div><span id="itemName"></span></button>
+    <button id="bAtk" class="rb atk">👊</button>
+    <button id="bJump" class="rb jump">⤒</button>
+  </div>
+  <button id="bExit" class="small">✕</button>
+  <button id="bView" class="small">👁</button>
+  <div id="pcHint"><b>คลิกที่จอเพื่อเล่น</b> • WASD เดิน • เมาส์หันมอง • คลิกซ้าย ตี (พลั่ว/Sigma กดค้างแล้วปล่อย) • คลิกขวา/E ใช้ไอเทม • Space กระโดด • V มุมกล้อง • 1-5 โหวตแมพ • Esc ปล่อยเมาส์</div>
+  <div id="rotate">🔄<br>หมุนมือถือเป็นแนวนอน</div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

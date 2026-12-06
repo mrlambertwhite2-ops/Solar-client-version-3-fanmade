@@ -1,0 +1,25 @@
+{
+  "name": "stickman-brawl-3d",
+  "productName": "Stickman Brawl 3D",
+  "version": "1.0.0",
+  "description": "Stickman Brawl 3D for Windows",
+  "author": "Stickman Brawl",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.3.4",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.stickbrawl.game",
+    "productName": "Stickman Brawl 3D",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "output": "out" },
+    "win": { "target": "portable", "icon": "icon.png" },
+    "portable": { "artifactName": "StickmanBrawl3D.exe" }
+  }
+}
